@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.vscode/
+.build-env/
+build/
+dist/
+*.spec
+Ochko_backup_*.zip
+*.rar
