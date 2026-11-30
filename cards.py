@@ -38,7 +38,6 @@ class Cards:
         self.active = 0
         self.revealed = 0
         self.winners = []
-        self.ace_winner = None
         self.phase = "deal"
         self.elapsed = 0
 
@@ -73,11 +72,6 @@ class Cards:
             self.game.sounds.take_card.play()
             if len(self.hands[self.active]) < 2:
                 self.enter("deal")
-            elif len(self.hands[self.active]) == 2 and all(
-                card.startswith("a") for card in self.hands[self.active]
-            ):
-                self.ace_winner = self.active
-                self.enter("reveal")
             elif self.score(self.active) >= 21:
                 self.enter("stand")
             else:
@@ -92,12 +86,10 @@ class Cards:
         elif self.phase == "reveal" and self.elapsed >= self.REVEAL:
             self.revealed += 1
             self.elapsed = 0
-            if self.revealed == sum(bool(hand) for hand in self.hands):
+            if self.revealed == len(self.hands):
                 scores = [self.score(seat) for seat in range(self.revealed)]
                 best = max((n for n in scores if n <= 21), default=None)
                 self.winners = [seat for seat, n in enumerate(scores) if n == best]
-                if self.ace_winner is not None:
-                    self.winners = [self.ace_winner]
                 self.enter("result")
         elif self.phase == "result" and self.elapsed >= 1000:
             if len(self.winners) == 1:
